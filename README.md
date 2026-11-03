@@ -92,10 +92,7 @@ LLM_MODEL=your-openai-model
 LLM_API_KEY=your-openai-api-key
 ```
 
-Mistral uses `https://api.mistral.ai/v1`; other providers must support the OpenAI-compatible
-chat completions API and function/tool calling. The container needs outbound internet access
-to reach a hosted provider. An OpenAI API requires API access and billing, separate from a
-ChatGPT subscription.
+Finally, run the chatbot:
 
 ```sh
 docker run --rm -it \
@@ -105,17 +102,12 @@ docker run --rm -it \
   ghcr.io/simeonjunker/anthology_exploration_rag:latest
 ```
 
-Keep the API key only in your local `.env` file; `.env` is excluded from the Docker build
-context.
-
 ## Configuration
 
 Provider endpoint, model, API key, paths and main hyperparameters come from environment
 variables, optionally set in a `.env` file (`cp .env.example .env`). The LLM integration
 uses LangChain's `ChatOpenAI` and requires an OpenAI-compatible chat completions API with
 function/tool calling. See [.env.example](.env.example) and `src/anthology_rag/config.py`.
-If upgrading from the earlier Mistral-specific setup, rename `MISTRAL_API_KEY` in your local
-`.env` to `LLM_API_KEY`.
 
 ## Development
 
