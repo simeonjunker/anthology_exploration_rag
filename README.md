@@ -50,28 +50,19 @@ Notes:
 
 ## Docker
 
-Build the image:
-
-```sh
-docker build -t anthology-rag .
-```
-
-The [publish-image workflow](.github/workflows/publish-image.yml) tests and publishes the image
-to GitHub Container Registry when you push a version tag. For example:
-
-```sh
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-It publishes version tags such as `0.1.0`, `0.1`, and `0`, plus `latest` for stable versions.
-You can also run it manually under Actions → Publish Docker image → Run workflow; a manual run
-publishes `latest` from the selected branch.
-Pull the latest image with:
+Pull the latest published image:
 
 ```sh
 docker pull ghcr.io/simeonjunker/anthology_exploration_rag:latest
 ```
+
+Or build it locally under the same name:
+
+```sh
+docker build -t ghcr.io/simeonjunker/anthology_exploration_rag:latest .
+```
+
+The commands below work with either.
 
 Build the database once, storing it and the downloaded embedding model in named volumes:
 
@@ -79,54 +70,43 @@ Build the database once, storing it and the downloaded embedding model in named 
 docker run --rm \
   -v anthology-data:/data \
   -v hf-cache:/home/app/.cache/huggingface \
-  anthology-rag build-db
+  ghcr.io/simeonjunker/anthology_exploration_rag:latest build-db
 ```
 
-Run the interactive chat against a model server on the host:
+Configure the model in `.env`, then run the interactive chat.
 
-```sh
-docker run --rm -it \
-  --add-host=host.docker.internal:host-gateway \
-  -e LLM_BASE_URL=http://host.docker.internal:8345/v1 \
-  -v anthology-data:/data \
-  -v hf-cache:/home/app/.cache/huggingface \
-  anthology-rag
-```
+For a local model server running on the host, set `LLM_BASE_URL` to
+`http://host.docker.internal:<port>/<api-path>` using the port and API path configured for
+your server (for example, `http://host.docker.internal:8345/v1` for the default setup). Set
+`LLM_MODEL` to the server's model name. On Linux, add
+`--add-host=host.docker.internal:host-gateway` to the command below; macOS and Windows provide
+`host.docker.internal` automatically. The server must accept connections from Docker, not only
+from `127.0.0.1`.
 
-On macOS and Windows, omit `--add-host`; Docker provides `host.docker.internal` there. On Linux,
-keep it so the container can resolve the host. The model server must accept connections from
-Docker, not only from `127.0.0.1`. To use a `.env` file, add `--env-file .env` and keep
-`PERSIST_DIR=/data/chroma_db` so the database remains in the mounted volume. Pass additional
-configuration with `-e NAME=value` as needed.
-
-To connect to a hosted provider, set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env`.
-For example, use the matching endpoint, model name and API key for OpenAI:
+For a hosted provider, set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` to the provider's
+OpenAI-compatible chat completions endpoint, model name, and API key. For example:
 
 ```dotenv
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_MODEL=your-openai-model
 LLM_API_KEY=your-openai-api-key
-PERSIST_DIR=/data/chroma_db
 ```
 
-For Mistral, set `LLM_BASE_URL=https://api.mistral.ai/v1` and choose a supported model
-name and API key. Other providers can be used if they implement the OpenAI-compatible chat
-completions API and function/tool calling; provider-specific APIs that do not use this
-interface need a different LangChain integration. Use of an OpenAI API requires API access
-and billing, separate from a ChatGPT subscription.
-
-Then run the chat container without the host-network options:
+Mistral uses `https://api.mistral.ai/v1`; other providers must support the OpenAI-compatible
+chat completions API and function/tool calling. The container needs outbound internet access
+to reach a hosted provider. An OpenAI API requires API access and billing, separate from a
+ChatGPT subscription.
 
 ```sh
 docker run --rm -it \
   --env-file .env \
   -v anthology-data:/data \
   -v hf-cache:/home/app/.cache/huggingface \
-  anthology-rag
+  ghcr.io/simeonjunker/anthology_exploration_rag:latest
 ```
 
 Keep the API key only in your local `.env` file; `.env` is excluded from the Docker build
-context. The container needs outbound internet access to reach a hosted provider.
+context.
 
 ## Configuration
 
