@@ -138,7 +138,7 @@ def _format_paper(rank: int, doc: Document, score: float) -> str:
 
 
 def build_graph(llm: BaseChatModel, store: Chroma) -> CompiledStateGraph:
-    parser = llm.with_structured_output(Filters)
+    parser = llm.with_structured_output(Filters, method="function_calling")
 
     # Node 1 (LLM): the whole history goes in, so follow-ups become standalone searches.
     def parse_query(state: State) -> State:

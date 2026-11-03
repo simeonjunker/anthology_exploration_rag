@@ -7,11 +7,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# LLM server (OpenAI-compatible API served by llama.cpp or vLLM)
+# OpenAI-compatible chat completions endpoint (hosted provider or local server)
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://127.0.0.1:8345/v1")
 LLM_MODEL = os.getenv("LLM_MODEL", "qwen")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0"))
-ENABLE_THINKING = False
+LLM_API_KEY = os.getenv("LLM_API_KEY", "none")
 
 # Database
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")

@@ -12,7 +12,7 @@ history, so follow-ups like "only from 2023" work.
 ```sh
 uv sync
 uv run build-db     # first run: full build; later runs: pull the anthology and update
-uv run chat         # needs an OpenAI-compatible server (llama.cpp / vLLM) on 127.0.0.1:8345
+uv run chat         # defaults to the OpenAI-compatible local server on 127.0.0.1:8345
 ```
 
 `build-db` is incremental: it records the anthology commit, skips if unchanged, otherwise
@@ -82,11 +82,43 @@ Docker, not only from `127.0.0.1`. To use a `.env` file, add `--env-file .env` a
 `PERSIST_DIR=/data/chroma_db` so the database remains in the mounted volume. Pass additional
 configuration with `-e NAME=value` as needed.
 
+To connect to a hosted provider, set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env`.
+For example, use the matching endpoint, model name and API key for OpenAI:
+
+```dotenv
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=your-openai-model
+LLM_API_KEY=your-openai-api-key
+PERSIST_DIR=/data/chroma_db
+```
+
+For Mistral, set `LLM_BASE_URL=https://api.mistral.ai/v1` and choose a supported model
+name and API key. Other providers can be used if they implement the OpenAI-compatible chat
+completions API and function/tool calling; provider-specific APIs that do not use this
+interface need a different LangChain integration. Use of an OpenAI API requires API access
+and billing, separate from a ChatGPT subscription.
+
+Then run the chat container without the host-network options:
+
+```sh
+docker run --rm -it \
+  --env-file .env \
+  -v anthology-data:/data \
+  -v hf-cache:/home/app/.cache/huggingface \
+  anthology-rag
+```
+
+Keep the API key only in your local `.env` file; `.env` is excluded from the Docker build
+context. The container needs outbound internet access to reach a hosted provider.
+
 ## Configuration
 
-Models, server address, paths and main hyperparameters come from environment variables,
-optionally set in a `.env` file (`cp .env.example .env`). All have defaults; see
-[.env.example](.env.example) and `src/anthology_rag/config.py`.
+Provider endpoint, model, API key, paths and main hyperparameters come from environment
+variables, optionally set in a `.env` file (`cp .env.example .env`). The LLM integration
+uses LangChain's `ChatOpenAI` and requires an OpenAI-compatible chat completions API with
+function/tool calling. See [.env.example](.env.example) and `src/anthology_rag/config.py`.
+If upgrading from the earlier Mistral-specific setup, rename `MISTRAL_API_KEY` in your local
+`.env` to `LLM_API_KEY`.
 
 ## Development
 

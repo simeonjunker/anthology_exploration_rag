@@ -13,7 +13,9 @@ class FakeLLM:
         self.filters = list(filters)
         self.parse_inputs: list[list] = []
 
-    def with_structured_output(self, schema):
+    def with_structured_output(self, schema, *, method):
+        assert method == "function_calling"
+
         def parse(messages):
             self.parse_inputs.append(messages)
             return self.filters.pop(0)

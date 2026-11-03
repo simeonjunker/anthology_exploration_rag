@@ -4,26 +4,28 @@ from langchain_openai import ChatOpenAI
 
 from anthology_rag.agent import build_graph
 from anthology_rag.config import (
+    LLM_API_KEY,
     LLM_BASE_URL,
     LLM_MODEL,
     LLM_TEMPERATURE,
     PERSIST_DIR,
-    ENABLE_THINKING,
 )
 from anthology_rag.db import get_embeddings, get_store
+
+
+def _create_llm() -> ChatOpenAI:
+    return ChatOpenAI(
+        base_url=LLM_BASE_URL,
+        api_key=LLM_API_KEY,
+        model=LLM_MODEL,
+        temperature=LLM_TEMPERATURE,
+    )
 
 
 def main() -> None:
     if not (PERSIST_DIR / "meta.json").exists():
         raise SystemExit(f"No database in {PERSIST_DIR}; run `uv run build-db` first.")
-    # Local llama.cpp/vLLM server speaking the OpenAI API; it ignores the API key.
-    llm = ChatOpenAI(
-        base_url=LLM_BASE_URL,
-        api_key="none",
-        model=LLM_MODEL,
-        temperature=LLM_TEMPERATURE,
-        extra_body={"chat_template_kwargs": {"enable_thinking": ENABLE_THINKING}},
-    )
+    llm = _create_llm()
     graph = build_graph(llm, get_store(PERSIST_DIR, get_embeddings()))
 
     # The checkpointer keys the history by thread_id, so a new id starts a fresh chat.
