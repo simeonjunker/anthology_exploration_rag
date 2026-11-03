@@ -56,6 +56,21 @@ Build the image:
 docker build -t anthology-rag .
 ```
 
+The [publish-image workflow](.github/workflows/publish-image.yml) tests and publishes the image
+to GitHub Container Registry when you push a version tag. For example:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+It publishes version tags such as `0.1.0`, `0.1`, and `0`, plus `latest` for stable versions.
+Pull the latest image with:
+
+```sh
+docker pull ghcr.io/simeonjunker/anthology_exploration_rag:latest
+```
+
 Build the database once, storing it and the downloaded embedding model in named volumes:
 
 ```sh
