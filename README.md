@@ -65,6 +65,8 @@ git push origin v0.1.0
 ```
 
 It publishes version tags such as `0.1.0`, `0.1`, and `0`, plus `latest` for stable versions.
+You can also run it manually under Actions → Publish Docker image → Run workflow; a manual run
+publishes `latest` from the selected branch.
 Pull the latest image with:
 
 ```sh
