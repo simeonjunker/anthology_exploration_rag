@@ -20,6 +20,16 @@ adds new papers, deletes removed ones and re-embeds only those whose title/abstr
 
 Chat commands: `/reset` starts a new conversation, `/quit` exits.
 
+### Web UI and API
+
+```sh
+uv run serve        # http://127.0.0.1:8000 (override with WEB_HOST / WEB_PORT)
+```
+
+The browser chat window is at `/`. The API is `POST /chat` with `{"message": "...",
+"thread_id": null}` and returns `{"thread_id": "...", "reply": "..."}`; send the returned
+`thread_id` with later messages to continue the conversation (interactive docs at `/docs`).
+
 ## What you can ask
 
 Each answer starts with a `[search]` line showing the query the model derived, followed by a
@@ -102,7 +112,17 @@ docker run --rm -it \
   ghcr.io/simeonjunker/anthology_exploration_rag:latest
 ```
 
-## Configuration
+To serve the web UI and API instead, publish the port and run `serve`:
+
+```sh
+docker run --rm \
+  --env-file .env \
+  -p 8000:8000 \
+  -v anthology-data:/data \
+  -v hf-cache:/home/app/.cache/huggingface \
+  ghcr.io/simeonjunker/anthology_exploration_rag:latest serve
+```
+
 
 Provider endpoint, model, API key, paths and main hyperparameters come from environment
 variables, optionally set in a `.env` file (`cp .env.example .env`). The LLM integration

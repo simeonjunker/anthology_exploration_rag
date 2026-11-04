@@ -22,6 +22,10 @@ ANTHOLOGY_REPO_PATH = Path(p) if (p := os.getenv("ANTHOLOGY_REPO_PATH")) else No
 MAX_PAPERS = int(n) if (n := os.getenv("MAX_PAPERS")) else None
 EMBEDDING_BATCH_SIZE = int(os.getenv("EMBEDDING_BATCH_SIZE", "256"))
 
+# Web server (`serve`); 0.0.0.0 so it is reachable from outside a container
+WEB_HOST = os.getenv("WEB_HOST", "0.0.0.0")
+WEB_PORT = int(os.getenv("WEB_PORT", "8000"))
+
 # Retrieval
 # Without an explicit count: return papers with cosine similarity >= MIN_SIMILARITY, but at
 # least MIN_RESULTS and at most MAX_RESULTS. MAX_RESULTS is also the page size for "more".
