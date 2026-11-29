@@ -1,6 +1,7 @@
 import uuid
 
 from langchain_openai import ChatOpenAI
+from langgraph.graph.state import CompiledStateGraph
 
 from anthology_rag.agent import build_graph
 from anthology_rag.config import (
@@ -22,11 +23,14 @@ def _create_llm() -> ChatOpenAI:
     )
 
 
-def main() -> None:
+def load_graph() -> CompiledStateGraph:
     if not (PERSIST_DIR / "meta.json").exists():
         raise SystemExit(f"No database in {PERSIST_DIR}; run `uv run build-db` first.")
-    llm = _create_llm()
-    graph = build_graph(llm, get_store(PERSIST_DIR, get_embeddings()))
+    return build_graph(_create_llm(), get_store(PERSIST_DIR, get_embeddings()))
+
+
+def main() -> None:
+    graph = load_graph()
 
     # The checkpointer keys the history by thread_id, so a new id starts a fresh chat.
     thread_id = str(uuid.uuid4())

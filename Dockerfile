@@ -24,4 +24,6 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 USER app
 
+EXPOSE 8000
+
 CMD ["chat"]
